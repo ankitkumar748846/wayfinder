@@ -46,6 +46,26 @@ describe('one alert', () => {
 		const dialog = await screen.findByRole('dialog', { name: 'Service Alert' });
 		expect(within(dialog).getByText(/No detailed description/)).toBeInTheDocument();
 	});
+
+	test("links to the agency's page about it", async () => {
+		show([detour]);
+		await userEvent.click(screen.getByRole('button'));
+
+		const link = await screen.findByRole('link', { name: 'More info' });
+		expect(link).toHaveAttribute('href', 'https://metro.kingcounty.gov/alerts/route-10-detour');
+		expect(link).toHaveAttribute('target', '_blank');
+	});
+
+	test.each([undefined, '', 'javascript:alert(1)'])(
+		'has no link when its URL is %j',
+		async (value) => {
+			show([{ ...detour, url: { value } }]);
+			await userEvent.click(screen.getByRole('button'));
+
+			await screen.findByRole('dialog');
+			expect(screen.queryByRole('link')).not.toBeInTheDocument();
+		}
+	);
 });
 
 describe('several alerts', () => {

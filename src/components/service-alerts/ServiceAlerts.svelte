@@ -9,6 +9,7 @@
 	import { Button } from '$components/ui/button';
 	import * as Dialog from '$components/ui/dialog';
 	import type { ServiceAlert } from '$lib/types';
+	import { httpUrlOrNull } from '$lib/urls';
 	import ServiceAlertDetails from './ServiceAlertDetails.svelte';
 	import ServiceAlertRow from './ServiceAlertRow.svelte';
 	import { orderAlertsByRelevance } from './serviceAlertsHelper';
@@ -29,6 +30,7 @@
 	const alerts = $derived(relevance.ordered);
 	const isSingle = $derived(alerts.length === 1);
 	const canGoBack = $derived(shown !== null && alerts.length > 1);
+	const shownUrl = $derived(httpUrlOrNull(shown?.url?.value));
 	const groups = $derived.by(() => {
 		const relevant = alerts.slice(0, relevance.relevantCount);
 		const others = alerts.slice(relevance.relevantCount);
@@ -114,5 +116,12 @@
 				{/each}
 			{/if}
 		</div>
+		{#if shownUrl}
+			<Dialog.Footer class="mx-0 mb-0">
+				<Button href={shownUrl} target="_blank" rel="noopener noreferrer">
+					{$t('service_alerts.more_info')}
+				</Button>
+			</Dialog.Footer>
+		{/if}
 	</Dialog.Content>
 </Dialog.Root>
